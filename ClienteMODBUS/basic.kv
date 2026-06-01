@@ -1,0 +1,91 @@
+#:kivy 1.11.1
+
+<MyWidget>:
+    orientation: 'vertical'
+    padding: 20
+    spacing: 15
+    BoxLayout:
+        orientation: 'horizontal'
+        Label:
+            id: Reg
+            text: 'Registrador'
+        TextInput:
+            id: Reg_input
+            text_hint: 'Digite o número do registrador'
+        
+    BoxLayout:
+        orientation: 'horizontal'
+        Label:
+            id: Escrita
+            text: 'Escrita'
+        TextInput:
+            id: Escrita_input
+            text_hint: 'Digite o valor a ser escrito'
+    
+    BoxLayout:
+        orientation: 'horizontal'
+        Label:
+            id: Leitura
+            text: 'Leitura'
+        TextInput:
+            id: Escrita_input
+            text_hint: 'Digite o valor a ser lido'
+    
+    BoxLayout:
+        orientation: 'horizontal'
+        Label:
+            text: "HR"
+        Label:
+            text: "HRD"
+        Label:
+            text: "COIL"
+        Label:
+            text: "IR"
+        Label:
+            text: "DI"
+    BoxLayout:
+        orientation: 'horizontal'
+        CheckBox:
+            group: 'grupo_opcoes'
+        CheckBox:
+            group: 'grupo_opcoes'
+        CheckBox:
+            group: 'grupo_opcoes'
+        CheckBox:
+            group: 'grupo_opcoes'
+        CheckBox:
+            group: 'grupo_opcoes'
+            
+    BoxLayout:
+        orientation: 'horizontal'
+        Label:
+            id: Add
+            text: 'Endereço'
+        TextInput:
+            id: Add_Reg
+            text_hint: 'Digite o endereço do registrador'
+    BoxLayout:
+        orientation: 'horizontal'
+        Label:
+            id: N_L
+            text: 'Número de Leituras'
+        TextInput:
+            id: N_Leituras
+            text_hint: 'Digite o número de leituras'
+    BoxLayout:
+        orientation: 'horizontal'
+        Label:
+            id: P_e
+            text: 'Posição do dado'
+        TextInput:
+            id: Pos_Escrita
+            text_hint: 'Digite a posição do dado:'
+    Label:
+        id: Result
+        text: "RESULTADO"
+    
+    Button:
+        id: BTN_CONF
+        text: 'Confirmar opções'
+        on_press: root.conf_selec()
+        
