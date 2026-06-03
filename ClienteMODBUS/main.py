@@ -1,4 +1,5 @@
-from clientemodbus import ClienteMODBUS
+from clientemodbus import  BasicApp
 
-c = ClienteMODBUS('localhost',502)
-c.atendimento()
+myApp = BasicApp()
+myApp.run()
+

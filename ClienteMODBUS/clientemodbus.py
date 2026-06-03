@@ -1,5 +1,12 @@
 from pymodbus.client import ModbusTcpClient
 from time import sleep
+import kivy
+from kivy.app import App
+from kivy.uix.boxlayout import BoxLayout
+from kivy.config import Config
+
+import os 
+os.environ['KIVY_GL_BACKEND'] = 'angle_sdl2'
 
 
 class ClienteMODBUS():
@@ -7,61 +14,17 @@ class ClienteMODBUS():
     Classe Cliente MODBUS usando pymodbus
     """
     def __init__(self, server_ip, porta, scan_time=1):
+
         """
         Construtor
         """
+         
         # Cria o cliente TCP
         self._cliente = ModbusTcpClient(host=server_ip, port=porta)
         self._scan_time = scan_time
-
-    def atendimento(self):
-        """
-        Método para atendimento do usuário
-        """
         # Abre a conexão com o servidor MODBUS
         self._cliente.connect()
-        try:
-            atendimento = True
-            while atendimento:
-                sel = input("Deseja realizar uma leitura, escrita ou configuração? (1- Leitura | 2- Escrita | 3- Configuração | 4- Sair): ")
-
-                if sel == '1':
-                    tipo = input("""Qual tipo de dado deseja ler? (1- Holding Register | 2- Holding Register (DIGITAL) | 3- Coil | 4- Input Register | 5- Discrete Input): """)
-                    addr = input("Digite o endereço da tabela MODBUS: ")
-                    nvezes = input("Digite o número de vezes que deseja ler: ")
-                    for i in range(0, int(nvezes)):
-                        print(f"Leitura {i+1}: {self.lerDado(int(tipo), int(addr))}")
-                        sleep(self._scan_time)
-
-                elif sel == '2':
-                    tipo = input("""Qual tipo de dado deseja escrever? (1- Holding Register | 2- Holding Register(DIGITAL) | 3- Coil): """)
-                    if int(tipo) == 2:
-                        posicao = input("Digite a posição do dado a ser escrito (0 a 15)")
-                    else: posicao = 0
-
-                    addr = input("Digite o endereço da tabela MODBUS: ")
-                    valor = input("Digite o valor que deseja escrever: ")
-                    if int(addr) not in [1, 2]:
-                        ok = self.escreveDado(int(tipo), int(addr), int(valor), int(posicao))
-                    else: 
-                        ok = self.escreveDado(int(tipo), int(addr), float(valor), int(posicao))
-                    
-                    print("Escrita realizada." if ok else "Falha na escrita.")
-
-                elif sel == '3':
-                    scant = input("Digite o tempo de varredura desejado [s]: ")
-                    self._scan_time = float(scant)
-
-                elif sel == '4':
-                    atendimento = False
-                else:
-                    print("Seleção inválida")
-        except Exception as e:
-            print('Erro no atendimento: ', e.args)
-        finally:
-            # Fecha a conexão ao sair
-            self._cliente.close()
-
+    
     def lerDado(self, tipo, addr):
         """
         Método para leitura de um dado da Tabela MODBUS
@@ -171,3 +134,90 @@ class ClienteMODBUS():
 
         # Tipo inválido
         return False
+
+
+
+class MyWidget(BoxLayout):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.c = ClienteMODBUS('localhost',502)
+
+    def conf_selec(self, tipo):
+        """
+        Método para atendimento do usuário
+        """
+        try:
+            
+            # scant = input("Digite o tempo de varredura desejado [s]: ")
+            # self._scan_time = float(scant)
+
+            addr = self.ids['add_reg_input'].text
+                
+            # self.ids['Result'].text = 'RESULTADO ==>  FUNCIONANDO'
+            
+            if(int(addr) < 0 and int(addr) > 5000):
+                self.ids['Result'].text = 'Endereço Inexistente'
+                self.ids['add_reg_input'].background_color = (1,0,0,1)
+            else:
+                self.ids['add_reg_input'].background_color = (1,1,1,1)
+
+            if(tipo == 'escrita'):
+                posicao = self.ids['Pos_Escrita'].text
+                if posicao == '': posicao = '0'
+                valor = self.ids['Escrita_input'].text
+                if valor == '': 
+                    valor = 'vazio'
+                    self.ids['Result'].text = 'Digite um valor'
+                else:
+                    tipo_dado = self.verifica_checkbox(self)
+                    if(int(addr) not in [1, 2]):
+                        ok = self.c.escreveDado(int(tipo_dado),int(addr),int(valor),int(posicao))
+                    else:
+                        ok = self.c.ClienteMODBUS.escreveDado(int(tipo_dado),int(addr),float(valor),int(posicao))
+                    
+                    if ok: self.ids['Result'].text = 'Escrita realizada com sucesso' 
+                    else: self.ids['Result'].text = 'Falha na escrita' 
+
+
+
+            if(tipo == 'leitura'):
+                nvezes = self.ids['N_Leituras'].text
+                tipo_dado = self.verifica_checkbox(self)
+                if nvezes == '': nvezes = '1'
+                if(int(nvezes) <= 0):
+                    self.ids['Result'].text = 'O quantidade de leituras deve ser positiva'
+                    self.ids['N_Leituras'].background_color = (1,0,0,1)
+                else:
+                    self.ids['N_Leituras'].background_color = (1,1,1,1)
+                    for i in range(0, int(nvezes)):
+                        print(f"Leitura {i+1}: {self.c.lerDado(int(tipo_dado), int(addr))}")
+                        sleep(self.c._scan_time)
+                    leitura = self.c.lerDado(int(tipo_dado), int(addr))
+                    if leitura == None: self.ids['Result'].text = 'Falha na escrita' 
+                    else: self.ids['Result'].text = str(leitura)
+                     
+        except Exception as e:
+            print('Erro no atendimento: ', e.args)
+        #finally:
+            # Fecha a conexão ao sair
+            #self._cliente.close()
+
+    
+    def verifica_checkbox(self, instance):
+        if(self.ids['op1'].active): return 1
+        if(self.ids['op2'].active): return 2
+        if(self.ids['op3'].active): return 3
+        if(self.ids['op4'].active): return 4
+        if(self.ids['op5'].active): return 5
+
+
+class BasicApp(App):
+    def build(self):
+        """
+        Método para construção do aplicativo com base no widget criado
+        """
+        # Inicia a interface gráfica
+        Config.set('graphics','resizable',True)
+        return MyWidget()
+      
+    
