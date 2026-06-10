@@ -4,6 +4,32 @@
     orientation: 'vertical'
     padding: 20
     spacing: 15
+    
+    BoxLayout:
+        orientation: 'horizontal'
+        Label:
+            id: IP
+            text: 'Endereço IP'
+        TextInput:
+            id: ip_input
+            
+            text_hint: 'Digite o endereço IP do servidor'
+    BoxLayout:
+        orientation: 'horizontal'
+        Label:
+            id: PORTA
+            text: 'PORTA'
+        TextInput:
+            id: porta_input
+            text_hint: 'Digite o número da porta'
+    BoxLayout:
+        orientation: 'horizontal'
+        Button:
+            text: 'Conectar ao Servidor'
+            on_press: root.conectar(ip_input.text, porta_input.text) 
+        Button:
+            text: 'Conectar ao Servidor (Local Host)'
+            on_press: root.conectar('localhost', 502) 
     BoxLayout:
         orientation: 'horizontal'
         Label:

@@ -1,29 +1,30 @@
 from pymodbus.client import ModbusTcpClient
 from time import sleep
-import kivy
-from kivy.app import App
-from kivy.uix.boxlayout import BoxLayout
+import kivymd
+from kivymd.app import MDApp
+from kivymd.uix.boxlayout import MDBoxLayout
 from kivy.config import Config
 
-import os 
-os.environ['KIVY_GL_BACKEND'] = 'angle_sdl2'
+import os
+os.environ["KIVY_GL_BACKEND"] = "sdl2"
 
 
 class ClienteMODBUS():
     """
     Classe Cliente MODBUS usando pymodbus
     """
-    def __init__(self, server_ip, porta, scan_time=1):
+    def _conect_server(self, server_ip, porta, scan_time=1):
 
         """
-        Construtor
+        Conectar
         """
-         
         # Cria o cliente TCP
         self._cliente = ModbusTcpClient(host=server_ip, port=porta)
         self._scan_time = scan_time
         # Abre a conexão com o servidor MODBUS
-        self._cliente.connect()
+        if self._cliente.connect(): return 1
+        else: return 0
+        
     
     def lerDado(self, tipo, addr):
         """
@@ -137,11 +138,14 @@ class ClienteMODBUS():
 
 
 
-class MyWidget(BoxLayout):
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.c = ClienteMODBUS('localhost',502)
-
+class MyWidget(MDBoxLayout):
+       
+    def conectar(self, ip, porta):
+        self.c = ClienteMODBUS()
+        #ClienteMODBUS('localhost',502)
+        if self.c._conect_server(ip, porta): self.ids['Result'].text = 'Conexão Realizada com Sucesso'
+        else: self.ids['Result'].text = 'Falha na Conexão'
+    
     def conf_selec(self, tipo):
         """
         Método para atendimento do usuário
@@ -189,12 +193,15 @@ class MyWidget(BoxLayout):
                     self.ids['N_Leituras'].background_color = (1,0,0,1)
                 else:
                     self.ids['N_Leituras'].background_color = (1,1,1,1)
+                    leitura = []
                     for i in range(0, int(nvezes)):
-                        print(f"Leitura {i+1}: {self.c.lerDado(int(tipo_dado), int(addr))}")
+                        leitura.append(f"Leitura {i}: {self.c.lerDado(int(tipo_dado), int(addr))}")
                         sleep(self.c._scan_time)
-                    leitura = self.c.lerDado(int(tipo_dado), int(addr))
-                    if leitura == None: self.ids['Result'].text = 'Falha na escrita' 
-                    else: self.ids['Result'].text = str(leitura)
+                        if leitura[i] == None: self.ids['Result'].text = 'Falha na leitura' 
+                        else: 
+                            self.ids['Result'].text = str(leitura)
+
+                    
                      
         except Exception as e:
             print('Erro no atendimento: ', e.args)
@@ -211,7 +218,7 @@ class MyWidget(BoxLayout):
         if(self.ids['op5'].active): return 5
 
 
-class BasicApp(App):
+class BasicApp(MDApp):
     def build(self):
         """
         Método para construção do aplicativo com base no widget criado
